@@ -53,17 +53,9 @@ This prevents accidental unlimited access.
 Public Subnets:
 
 - ALB
-
-Private Subnets:
-
 - ECS tasks
+- Redis
 
-VPC Interface Endpoints:
+No NAT gateway or VPC Interface Endpoints required (Cost Optimized).
 
-- ECR API
-- ECR Docker
-- CloudWatch Logs
-
-No NAT gateway.
-
-ECS tasks have no public IP.
+ECS tasks use public IPs for outbound AWS service access, but ingress is strictly limited to the ALB via Security Groups.

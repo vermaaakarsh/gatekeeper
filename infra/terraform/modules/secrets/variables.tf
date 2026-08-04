@@ -15,5 +15,5 @@ variable "redis_endpoint" {
 
 variable "app_port" {
   description = "Application port"
-  type        = string
+  type        = number
 }
