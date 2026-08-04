@@ -33,8 +33,8 @@ It demonstrates:
 
 - ✅ Atomic rate limiting using **Redis Lua scripts**
 - ✅ Fully modular **Terraform Infrastructure as Code**
-- ✅ **Private ECS Fargate deployment** (no public containers)
-- ✅ **VPC Endpoints instead of NAT Gateway**
+- ✅ **Public ECS Fargate deployment** (securely hardened)
+- ✅ **Zero VPC Endpoint costs** (via Internet Gateway)
 - ✅ Secrets injection via **AWS Secrets Manager**
 - ✅ Strict separation of **CI → Infra → CD pipelines**
 - ✅ ECS deployment circuit breaker with automatic rollback
@@ -51,17 +51,16 @@ architectural clarity.
        ↓
     Application Load Balancer (Public Subnet)
        ↓
-    ECS Fargate Tasks (Private Subnets, No Public IP)
+    ECS Fargate Tasks (Public Subnets, Public IP)
        ↓
     Redis (Atomic Lua-based rate limiting)
 
 ### Infrastructure Characteristics
 
-- ALB is the only publicly accessible component
-- ECS tasks run in private subnets
-- No public IPs assigned to containers
-- No NAT Gateway required
-- AWS service access via VPC Interface Endpoints
+- ALB is the only publicly accessible entry point
+- ECS tasks run in public subnets with public IPs (ingress blocked by SG)
+- No NAT Gateway or VPC Endpoint costs
+- AWS service access via Internet Gateway
 
 ---
 

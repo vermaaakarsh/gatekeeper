@@ -13,8 +13,8 @@ variable "vpc_id" {
   type        = string
 }
 
-variable "private_subnet_ids" {
-  description = "Private subnet IDs"
+variable "public_subnet_ids" {
+  description = "Public subnet IDs"
   type        = list(string)
 }
 
@@ -46,4 +46,3 @@ variable "container_secrets" {
   }))
   default = []
 }
-

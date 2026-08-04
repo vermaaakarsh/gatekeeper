@@ -20,11 +20,10 @@ provider "aws" {
 module "networking" {
   source = "./modules/networking"
 
-  project_name         = var.project_name
-  vpc_cidr             = var.vpc_cidr
-  availability_zones   = var.availability_zones
-  public_subnet_cidrs  = var.public_subnet_cidrs
-  private_subnet_cidrs = var.private_subnet_cidrs
+  project_name        = var.project_name
+  vpc_cidr            = var.vpc_cidr
+  availability_zones  = var.availability_zones
+  public_subnet_cidrs = var.public_subnet_cidrs
 }
 
 # --------------------------------------------------
@@ -56,20 +55,34 @@ module "alb" {
 }
 
 # --------------------------------------------------
-# VPC Endpoints Module
+# Redis Module
 # --------------------------------------------------
 
-module "endpoints" {
-  source = "./modules/endpoints"
+module "redis" {
+  source = "./modules/redis"
 
-  project_name           = var.project_name
-  vpc_id                 = module.networking.vpc_id
-  private_subnet_ids     = module.networking.private_subnet_ids
-  private_route_table_id = module.networking.private_route_table_id
-  ecs_sg_id              = module.security.ecs_sg_id
-  region                 = var.region
+  project_name      = var.project_name
+  vpc_id            = module.networking.vpc_id
+  public_subnet_ids = module.networking.public_subnet_ids
+  ecs_sg_id         = module.security.ecs_sg_id
 }
 
+# --------------------------------------------------
+# Secrets Module
+# --------------------------------------------------
+
+module "secrets" {
+  source = "./modules/secrets"
+
+  project_name   = var.project_name
+  app_port       = var.app_port
+  environment    = var.environment
+  redis_endpoint = module.redis.redis_endpoint
+}
+
+# --------------------------------------------------
+# ECS Module
+# --------------------------------------------------
 
 module "ecs" {
   source = "./modules/ecs"
@@ -93,32 +106,12 @@ module "ecs" {
     }
   ]
 
-  project_name       = var.project_name
-  region             = var.region
-  vpc_id             = module.networking.vpc_id
-  private_subnet_ids = module.networking.private_subnet_ids
-  ecs_sg_id          = module.security.ecs_sg_id
-  target_group_arn   = module.alb.target_group_arn
-  app_port           = var.app_port
+  project_name      = var.project_name
+  region            = var.region
+  vpc_id            = module.networking.vpc_id
+  public_subnet_ids = module.networking.public_subnet_ids
+  ecs_sg_id         = module.security.ecs_sg_id
+  target_group_arn  = module.alb.target_group_arn
+  app_port          = var.app_port
+  desired_count     = 2
 }
-
-
-module "redis" {
-  source = "./modules/redis"
-
-  project_name       = var.project_name
-  vpc_id             = module.networking.vpc_id
-  private_subnet_ids = module.networking.private_subnet_ids
-  ecs_sg_id          = module.security.ecs_sg_id
-}
-
-module "secrets" {
-  source = "./modules/secrets"
-
-  project_name   = var.project_name
-  app_port       = var.app_port
-  environment    = var.environment
-  redis_endpoint = module.redis.redis_endpoint
-}
-
-

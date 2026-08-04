@@ -70,16 +70,6 @@ resource "aws_security_group_rule" "ecs_inbound_from_alb" {
   source_security_group_id = aws_security_group.alb.id
 }
 
-# Allow ECS to talk to interface endpoints (self reference on 443)
-resource "aws_security_group_rule" "ecs_inbound_self_https" {
-  type              = "ingress"
-  security_group_id = aws_security_group.ecs.id
-  from_port         = 443
-  to_port           = 443
-  protocol          = "tcp"
-  self              = true
-}
-
 # Allow full outbound
 # Required for:
 # - DNS resolution
